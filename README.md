@@ -7,7 +7,10 @@ Generate invoices from the command line.
 ## Command Line Interface
 
 ```bash
-invoice generate --from "Dream, Inc." --to "Imagine, Inc." \
+invoice generate --from "Dream, Inc." \
+    --street "123 Main Street" --city "New York" --state "NY" --zip "10001" \
+    --to "Imagine, Inc." \
+    --toStreet "456 Business Ave" --toCity "San Francisco" --toState "CA" --toZip "94102" \
     --item "Rubber Duck" --quantity 2 --rate 25 \
     --tax 0.13 --discount 0.15 \
     --note "For debugging purposes."
@@ -31,6 +34,10 @@ Save repeated information with environment variables:
 ```bash
 export INVOICE_LOGO=/path/to/image.png
 export INVOICE_FROM="Dream, Inc."
+export INVOICE_STREET="123 Main Street"
+export INVOICE_CITY="New York"
+export INVOICE_STATE="NY"
+export INVOICE_ZIP="10001"
 export INVOICE_TO="Imagine, Inc."
 export INVOICE_TAX=0.13
 export INVOICE_RATE=25
@@ -46,6 +53,10 @@ invoice generate \
     --output duck-invoice.pdf
 ```
 
+### Address Fields
+
+You can specify addresses using separate fields for street, city, state, and zip code. For the "from" address, you can use the simple field names (`street`, `city`, `state`, `zip`) or the explicit `fromStreet`, `fromCity`, `fromState`, `fromZip` fields. For the "to" address, use `toStreet`, `toCity`, `toState`, `toZip`.
+
 ### Configuration File
 
 Or, save repeated information with JSON / YAML:
@@ -54,11 +65,19 @@ Or, save repeated information with JSON / YAML:
 {
     "logo": "/path/to/image.png",
     "from": "Dream, Inc.",
+    "street": "123 Main Street",
+    "city": "New York",
+    "state": "NY",
+    "zip": "10001",
     "to": "Imagine, Inc.",
+    "toStreet": "456 Business Ave",
+    "toCity": "San Francisco",
+    "toState": "CA",
+    "toZip": "94102",
     "tax": 0.13,
     "items": ["Yellow Rubber Duck", "Special Edition Plaid Rubber Duck"],
     "quantities": [5, 1],
-    "rates": [25, 25],
+    "rates": [25, 25]
 }
 ```
 

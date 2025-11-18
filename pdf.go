@@ -23,7 +23,7 @@ const (
 	totalLabel    = "Total"
 )
 
-func writeLogo(pdf *gopdf.GoPdf, logo string, from string) {
+func writeLogo(pdf *gopdf.GoPdf, logo string, from string, street string, city string, state string, zip string) {
 	if logo != "" {
 		width, height := getImageDimension(logo)
 		scaledWidth := 100.0
@@ -47,6 +47,38 @@ func writeLogo(pdf *gopdf.GoPdf, logo string, from string) {
 			pdf.Br(15)
 		}
 	}
+
+	if street != "" {
+		_ = pdf.SetFont("Inter", "", 10)
+		_ = pdf.Cell(nil, street)
+		pdf.Br(15)
+	}
+	if city != "" || state != "" || zip != "" {
+		addressLine := ""
+		if city != "" {
+			addressLine = city
+		}
+		if state != "" {
+			if addressLine != "" {
+				addressLine += ", " + state
+			} else {
+				addressLine = state
+			}
+		}
+		if zip != "" {
+			if addressLine != "" {
+				addressLine += " " + zip
+			} else {
+				addressLine = zip
+			}
+		}
+		if addressLine != "" {
+			_ = pdf.SetFont("Inter", "", 10)
+			_ = pdf.Cell(nil, addressLine)
+			pdf.Br(15)
+		}
+	}
+
 	pdf.Br(21)
 	pdf.SetStrokeColor(225, 225, 225)
 	pdf.Line(pdf.GetX(), pdf.GetY(), 260, pdf.GetY())
@@ -81,7 +113,7 @@ func writeDueDate(pdf *gopdf.GoPdf, due string) {
 	pdf.Br(12)
 }
 
-func writeBillTo(pdf *gopdf.GoPdf, to string) {
+func writeBillTo(pdf *gopdf.GoPdf, to string, street string, city string, state string, zip string) {
 	pdf.SetTextColor(75, 75, 75)
 	_ = pdf.SetFont("Inter", "", 9)
 	_ = pdf.Cell(nil, "BILL TO")
@@ -102,6 +134,38 @@ func writeBillTo(pdf *gopdf.GoPdf, to string) {
 			pdf.Br(15)
 		}
 	}
+
+	if street != "" {
+		_ = pdf.SetFont("Inter", "", 10)
+		_ = pdf.Cell(nil, street)
+		pdf.Br(15)
+	}
+	if city != "" || state != "" || zip != "" {
+		addressLine := ""
+		if city != "" {
+			addressLine = city
+		}
+		if state != "" {
+			if addressLine != "" {
+				addressLine += ", " + state
+			} else {
+				addressLine = state
+			}
+		}
+		if zip != "" {
+			if addressLine != "" {
+				addressLine += " " + zip
+			} else {
+				addressLine = zip
+			}
+		}
+		if addressLine != "" {
+			_ = pdf.SetFont("Inter", "", 10)
+			_ = pdf.Cell(nil, addressLine)
+			pdf.Br(15)
+		}
+	}
+
 	pdf.Br(64)
 }
 

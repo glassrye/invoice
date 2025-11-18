@@ -2,7 +2,6 @@ package main
 
 import (
 	_ "embed"
-	"flag"
 	"fmt"
 	"log"
 	"strings"
@@ -23,11 +22,23 @@ type Invoice struct {
 	Id    string `json:"id" yaml:"id"`
 	Title string `json:"title" yaml:"title"`
 
-	Logo string `json:"logo" yaml:"logo"`
-	From string `json:"from" yaml:"from"`
-	To   string `json:"to" yaml:"to"`
-	Date string `json:"date" yaml:"date"`
-	Due  string `json:"due" yaml:"due"`
+	Logo       string `json:"logo" yaml:"logo"`
+	From       string `json:"from" yaml:"from"`
+	Street     string `json:"street" yaml:"street"`
+	City       string `json:"city" yaml:"city"`
+	State      string `json:"state" yaml:"state"`
+	Zip        string `json:"zip" yaml:"zip"`
+	FromStreet string `json:"fromStreet" yaml:"fromStreet"`
+	FromCity   string `json:"fromCity" yaml:"fromCity"`
+	FromState  string `json:"fromState" yaml:"fromState"`
+	FromZip    string `json:"fromZip" yaml:"fromZip"`
+	To         string `json:"to" yaml:"to"`
+	ToStreet   string `json:"toStreet" yaml:"toStreet"`
+	ToCity     string `json:"toCity" yaml:"toCity"`
+	ToState    string `json:"toState" yaml:"toState"`
+	ToZip      string `json:"toZip" yaml:"toZip"`
+	Date       string `json:"date" yaml:"date"`
+	Due        string `json:"due" yaml:"due"`
 
 	Items      []string  `json:"items" yaml:"items"`
 	Quantities []int     `json:"quantities" yaml:"quantities"`
@@ -77,7 +88,19 @@ func init() {
 
 	generateCmd.Flags().StringVarP(&file.Logo, "logo", "l", defaultInvoice.Logo, "Company logo")
 	generateCmd.Flags().StringVarP(&file.From, "from", "f", defaultInvoice.From, "Issuing company")
+	generateCmd.Flags().StringVar(&file.Street, "street", "", "Street address")
+	generateCmd.Flags().StringVar(&file.City, "city", "", "City")
+	generateCmd.Flags().StringVar(&file.State, "state", "", "State")
+	generateCmd.Flags().StringVar(&file.Zip, "zip", "", "Zip code")
+	generateCmd.Flags().StringVar(&file.FromStreet, "fromStreet", "", "From street address")
+	generateCmd.Flags().StringVar(&file.FromCity, "fromCity", "", "From city")
+	generateCmd.Flags().StringVar(&file.FromState, "fromState", "", "From state")
+	generateCmd.Flags().StringVar(&file.FromZip, "fromZip", "", "From zip code")
 	generateCmd.Flags().StringVarP(&file.To, "to", "t", defaultInvoice.To, "Recipient company")
+	generateCmd.Flags().StringVar(&file.ToStreet, "toStreet", "", "To street address")
+	generateCmd.Flags().StringVar(&file.ToCity, "toCity", "", "To city")
+	generateCmd.Flags().StringVar(&file.ToState, "toState", "", "To state")
+	generateCmd.Flags().StringVar(&file.ToZip, "toZip", "", "To zip code")
 	generateCmd.Flags().StringVar(&file.Date, "date", defaultInvoice.Date, "Date")
 	generateCmd.Flags().StringVar(&file.Due, "due", defaultInvoice.Due, "Payment due date")
 
@@ -87,14 +110,24 @@ func init() {
 
 	generateCmd.Flags().StringVarP(&file.Note, "note", "n", "", "Note")
 	generateCmd.Flags().StringVarP(&output, "output", "o", "invoice.pdf", "Output file (.pdf)")
-
-	flag.Parse()
 }
 
 var rootCmd = &cobra.Command{
 	Use:   "invoice",
-	Short: "Invoice generates invoices from the command line.",
-	Long:  `Invoice generates invoices from the command line.`,
+	Short: "Generate invoices from the command line",
+	Long: `Invoice generates professional PDF invoices from the command line.
+
+You can create invoices using command-line flags or by importing a JSON/YAML configuration file.
+
+Examples:
+  # Generate invoice with command-line flags
+  invoice generate --from "Company Name" --to "Client Name" --item "Service" --rate 100
+
+  # Generate invoice from JSON configuration
+  invoice generate --import config.json --output invoice.pdf
+
+For more information about a command, use:
+  invoice <command> --help`,
 }
 
 var generateCmd = &cobra.Command{
@@ -108,6 +141,20 @@ var generateCmd = &cobra.Command{
 			if err != nil {
 				return err
 			}
+		}
+
+		// Map simple address fields to from address fields if from fields are not set
+		if file.Street != "" && file.FromStreet == "" {
+			file.FromStreet = file.Street
+		}
+		if file.City != "" && file.FromCity == "" {
+			file.FromCity = file.City
+		}
+		if file.State != "" && file.FromState == "" {
+			file.FromState = file.State
+		}
+		if file.Zip != "" && file.FromZip == "" {
+			file.FromZip = file.Zip
 		}
 
 		pdf := gopdf.GoPdf{}
@@ -126,9 +173,9 @@ var generateCmd = &cobra.Command{
 			return err
 		}
 
-		writeLogo(&pdf, file.Logo, file.From)
+		writeLogo(&pdf, file.Logo, file.From, file.FromStreet, file.FromCity, file.FromState, file.FromZip)
 		writeTitle(&pdf, file.Title, file.Id, file.Date)
-		writeBillTo(&pdf, file.To)
+		writeBillTo(&pdf, file.To, file.ToStreet, file.ToCity, file.ToState, file.ToZip)
 		writeHeaderRow(&pdf)
 		subtotal := 0.0
 		for i := range file.Items {
